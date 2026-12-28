@@ -21,6 +21,9 @@ get_session_auth = function(servername, username, password) {
 
   scto_cookies = cookies(login_res)
   session_id = scto_cookies$value[scto_cookies$name == 'JSESSIONID']
+  # SurveyCTO issues a new CSRF token after login -- retrieve it using the authenticated session to avoid 403 errors on next requests.
+  index_res = GET(index_url, set_cookies(JSESSIONID = session_id)) 
+  csrf_token = headers(index_res)$`x-csrf-token`
   session_auth = list(csrf_token = csrf_token, session_id = session_id)
   session_auth
 }
